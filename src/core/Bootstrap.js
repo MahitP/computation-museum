@@ -20,9 +20,10 @@ import { loadSurfaceSets, surfaceFileCount } from '../world/build/SurfaceSets.js
 import { RoomBuilder } from '../world/build/RoomBuilder.js';
 import { ModelLibrary } from '../world/build/ModelLibrary.js';
 import { SceneEnvironment, prepareStudio } from '../world/build/Environment.js';
-import { ENVIRONMENT } from './assetManifest.js';
+import { ENVIRONMENT, VISITOR, PROPS } from './assetManifest.js';
 import { assetUrl } from './assetUrl.js';
 import { ContactShadow } from '../world/build/ContactShadow.js';
+import { FOOTPRINTS } from '../world/build/Dressing.js';
 import { Museum } from '../world/Museum.js';
 import { ExhibitRegistry } from '../exhibits/ExhibitRegistry.js';
 import { VisitLedger } from '../story/VisitLedger.js';
@@ -32,15 +33,17 @@ import { SoundButton } from '../ui/SoundButton.js';
 import { AudioSettings } from '../audio/AudioSettings.js';
 import { AudioBus } from '../audio/AudioBus.js';
 
+/** The furniture the rooms are dressed with that arrives as a model. */
+const BOOT_PROPS = Object.keys(FOOTPRINTS).filter((kind) => kind in PROPS);
+
 /**
  * Files fetched during boot: the two fonts, every file of the surface texture
- * sets, the studio HDRI and the character model.
+ * sets, the studio HDRI, the character model and the furniture.
  *
  * The asset stage divides by at least this many, because `Assets` only learns of
- * a load when it starts. The fonts and textures start before the model, so a
- * bare loaded/total would show a full bar before the model was even requested.
+ * a load when it starts: whichever finished first would otherwise show a full bar.
  */
-export const BOOT_ASSET_COUNT = 2 + surfaceFileCount() + 1 + 1;
+export const BOOT_ASSET_COUNT = 2 + surfaceFileCount() + 1 + 1 + BOOT_PROPS.length;
 
 /**
  * Pure wiring: constructs every subsystem the museum needs, in the order
@@ -112,22 +115,6 @@ export async function bootstrap({ container, loader = null }) {
   };
 
   const loop = new Loop({ hz: 60 });
-  const physics = await Physics.create();
-  loader?.stage('physics', 1);
-  /**
-   * A floor under the whole building, far below it.
-   *
-   * Defence in depth, and deliberately physical rather than conditional: the
-   * out-of-bounds recovery below should catch every fall long before anything
-   * reaches this, but if that logic is ever wrong, a visitor lands on concrete
-   * instead of falling forever. It sits well under `MUSEUM_BOUNDS.min.y`, so
-   * recovery always fires first and this is never somewhere a visitor stands.
-   */
-  physics.addStaticCuboid({
-    size: { x: 220, y: 2, z: 90 },
-    position: { x: 58, y: -14, z: -8 },
-  });
-
   const safety = new Safety({ bounds: MUSEUM_BOUNDS, spawn: SPAWN });
 
   const assets = new Assets();
@@ -141,7 +128,13 @@ export async function bootstrap({ container, loader = null }) {
   // flat instead (SurfaceSets.js), never a boot error.
   // The studio HDRI likewise: without it the environment falls back to the
   // procedural studio it always had.
-  const [textures, hdr] = await Promise.all([
+  //
+  // Everything the boot will need is asked for here at once, the physics engine and the
+  // models included. Each used to start when the last had finished, so a slow connection
+  // paid for the queue as well as the bytes.
+  const models = new ModelLibrary(assets);
+  const [physics, textures, hdr] = await Promise.all([
+    Physics.create().then((created) => { loader?.stage('physics', 1); return created; }),
     loadSurfaceSets(assets),
     assets.loadHDR(assetUrl(ENVIRONMENT.studio)).catch((error) => {
       console.warn('[environment] studio HDRI did not load; using the procedural studio', error);
@@ -149,7 +142,25 @@ export async function bootstrap({ container, loader = null }) {
     }),
     assets.loadFont(FONT.sans),
     assets.loadFont(FONT.mono),
+    // Only a head start: whoever uses the model loads it again from the cache, or
+    // retries it and reports the failure there.
+    assets.loadGLTF(assetUrl(VISITOR.path)).catch(() => {}),
+    ...BOOT_PROPS.map((name) => models.load(name).catch(() => {})),
   ]);
+
+  /**
+   * A floor under the whole building, far below it.
+   *
+   * Defence in depth, and deliberately physical rather than conditional: the
+   * out-of-bounds recovery below should catch every fall long before anything
+   * reaches this, but if that logic is ever wrong, a visitor lands on concrete
+   * instead of falling forever. It sits well under `MUSEUM_BOUNDS.min.y`, so
+   * recovery always fires first and this is never somewhere a visitor stands.
+   */
+  physics.addStaticCuboid({
+    size: { x: 220, y: 2, z: 90 },
+    position: { x: 58, y: -14, z: -8 },
+  });
 
   const materials = new MaterialLibrary(quality, { textures });
   // Soft ambient and studio reflections from the HDRI, the sky and the fog, all
@@ -182,8 +193,6 @@ export async function bootstrap({ container, loader = null }) {
    * quietly invite an exhibit to reach for it — the discipline that exhibits talk
    * to materials, physics and assets is worth more than the two lines saved.
    */
-  // Prop GLBs, each loaded once on first use and cloned (ModelLibrary.js, KIT.md).
-  const models = new ModelLibrary(assets);
   const ctx = {
     assets, materials, models, physics, quality, rooms,
     motion,

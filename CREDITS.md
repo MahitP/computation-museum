@@ -61,6 +61,9 @@ Project Authors. **SIL Open Font License 1.1** (`public/fonts/Inter-OFL.txt`).
 `public/fonts/JetBrainsMono-Regular.ttf` — **JetBrains Mono** by JetBrains.
 **SIL Open Font License 1.1** (`public/fonts/JetBrainsMono-OFL.txt`).
 
+Both are modified: one weight, only the characters the museum uses, and each letter's
+overlapping shapes merged into one outline (`scripts/fonts.py`).
+
 ## Music
 
 `public/audio/`: "Morning Hall", "Long Gallery", "After Closing" and "First Drafts" are
