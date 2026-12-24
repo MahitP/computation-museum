@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Inside the Computation Museum, by Mahit Pulavarthi</title>
+    <meta name="description" content="A walkable 3D museum of computation. Sixteen working exhibits, from an expression parser to A* search, hash collisions and minimax, each driven by the same tested logic you can read on GitHub." />
+    <link rel="canonical" href="https://museum.mahit.dev/museum.html" />
+    <!--
+      The icon is named under Vite's BASE_URL placeholder rather than by a path
+      starting with /, so the build also works one directory below an origin. Vite
+      fills in the configured base, './' in a build and '/' in dev.
+    -->
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffa51f" />
+    <meta name="author" content="Mahit Pulavarthi" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://museum.mahit.dev/museum.html" />
+    <meta property="og:title" content="Inside the Computation Museum, by Mahit Pulavarthi" />
+    <meta property="og:description" content="Sixteen working exhibits about how computers read, search, draw and decide." />
+    <meta property="og:image" content="https://museum.mahit.dev/site/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The museum seen from above with its roof off, on orange, under its name." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <style>
+      html, body { margin: 0; height: 100%; background: #ffa51f; overflow: hidden; }
+      @font-face { font-family: 'Inter'; src: url('%BASE_URL%site/fonts/inter.woff2') format('woff2'); }
+      @view-transition { navigation: auto; }
+      [data-arriving] :is(#guide-button, #sound-toggle) { visibility: hidden; }
+      #app { position: fixed; inset: 0; }
+      /*
+        touch-action: a drag on the canvas looks around and a pinch magnifies an
+        exhibit (ui/TouchControls.js), and without this both would move the page.
+      */
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+      /*
+        The fourth piece of DOM in the museum, alongside the loader, the pause
+        menu and the corner sound button. Below 691 x 481 CSS px the exhibits
+        genuinely cannot be read at any camera distance: pulling back far enough to
+        fit a 3.9 m console is exactly what shrinks the text past legibility, and a
+        short window shrinks it directly. A phone held upright is asked to turn.
+        main.js shows it, and picks the reason, before anything heavy loads. See
+        core/ShellGate.js and core/DockFraming.js.
+      */
+      #too-narrow, .noscript {
+        position: fixed; inset: 0; z-index: 20; box-sizing: border-box; overflow: auto;
+        background: #ffa51f; color: #24272b; padding: 3rem max(1.25rem, env(safe-area-inset-left));
+        font: 400 1.06rem/1.5 'Inter', system-ui, sans-serif;
+      }
+      #too-narrow { display: none; }
+      #too-narrow[data-visible='true'] { display: block; }
+      #too-narrow h1 { font-size: clamp(2.4rem, 11vw, 5rem); font-weight: 400; line-height: .95; letter-spacing: -.05em; margin: 0 0 1.4rem; max-width: 8em; }
+      #too-narrow p, .noscript p { margin: 0 0 1rem; max-width: 34rem; }
+      #too-narrow a, .noscript a { color: inherit; }
+      #too-narrow a.go { display: inline-block; background: #24272b; color: #fff; text-decoration: none; padding: .72em 1.15em; }
+      #too-narrow [data-for] { display: none; }
+      #too-narrow[data-reason='size'] [data-for='size'],
+      #too-narrow[data-reason='turn'] [data-for='turn'] { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="too-narrow" role="status" aria-live="polite" data-visible="false" data-reason="size">
+      <div data-for="size">
+        <h1>This window is too small</h1>
+        <p>
+          The exhibits are read from a fixed distance, and in a window this size their
+          labels are too small to make out. Make it at least
+          <span data-min-size>691 × 481</span>&nbsp;px, or open this on a larger screen.
+        </p>
+      </div>
+      <div data-for="turn">
+        <h1>Turn your phone on its side</h1>
+        <p>
+          The building is wider than an upright screen can show. If nothing happens when you
+          turn it, switch off the rotation lock.
+        </p>
+      </div>
+      <p>Most of the exhibits also work on a page of their own, at any size.</p>
+      <p><a class="go" href="./index.html">Try them there</a></p>
+    </div>
+    <noscript>
+      <div class="noscript">
+        <p>
+          The Computation Museum is a walkable 3D building drawn with WebGL, and it
+          needs JavaScript to run. Turn it on and reload, or read the source on
+          <a href="https://github.com/MahitP/computation-museum" target="_blank" rel="noopener noreferrer">GitHub</a>.
+        </p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

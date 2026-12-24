@@ -1,0 +1,66 @@
+{
+ "hello-world": [
+  29.99,
+  75.32
+ ],
+ "expression-parser": [
+  21.53,
+  62.94
+ ],
+ "maze-explorer": [
+  30.14,
+  55.08
+ ],
+ "game-2048": [
+  34.96,
+  64.35
+ ],
+ "connect-4": [
+  37.13,
+  62.23
+ ],
+ "spell-checker": [
+  37.72,
+  47.71
+ ],
+ "structure-race": [
+  43.73,
+  55.67
+ ],
+ "paint-studio": [
+  44.96,
+  40.58
+ ],
+ "graphics2d-lab": [
+  49.62,
+  50.36
+ ],
+ "layout-solver": [
+  51.72,
+  48.3
+ ],
+ "gesture-machine": [
+  52.46,
+  33.43
+ ],
+ "music-box": [
+  62.21,
+  22.83
+ ],
+ "blackjack-architecture": [
+  67.85,
+  29.21
+ ],
+ "tic-tac-toe": [
+  64.88,
+  20.96
+ ],
+ "blackjack-table": [
+  68.89,
+  17.2
+ ],
+ "engine-telemetry": [
+  74.74,
+  12.48
+ ]
+}

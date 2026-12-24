@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Computation Museum, by Mahit Pulavarthi</title>
+    <meta name="description" content="Sixteen working exhibits about how computers read, search, draw and decide. Try them on the page, or walk through the building they live in." />
+    <link rel="canonical" href="https://museum.mahit.dev/" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffa51f" />
+    <meta name="author" content="Mahit Pulavarthi" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://museum.mahit.dev/" />
+    <meta property="og:title" content="The Computation Museum, by Mahit Pulavarthi" />
+    <meta property="og:description" content="Sixteen working exhibits about how computers read, search, draw and decide." />
+    <meta property="og:image" content="https://museum.mahit.dev/site/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The museum seen from above with its roof off, on orange, under its name." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="./site/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./src/site/site.css" />
+    <script type="module" src="./src/site/home.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#exhibits">Skip to the exhibits</a>
+    <header class="hero">
+      <nav aria-label="Page">
+        <a href="#exhibits">Exhibits</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/MahitP">GitHub</a>
+      </nav>
+      <h1>The Computation Museum</h1>
+      <div class="building">
+        <img src="./site/building.webp" srcset="./site/building-small.webp 1600w, ./site/building.webp 3200w" sizes="(max-width: 760px) 196vw, 118vw" width="3200" height="1800" fetchpriority="high" alt="The museum seen from above with its roof off: ten rooms in a line, each with a working exhibit." />
+        <div class="pins" aria-hidden="true"><!--site:pins--></div>
+      </div>
+      <div class="hero-say">
+        <p>Sixteen working exhibits about how computers read, search, draw and decide. By Mahit Pulavarthi, a high school student in New Jersey.</p>
+        <div class="play-row">
+          <a class="btn" href="museum.html#arrive">Enter the museum</a>
+          <a class="btn quiet" href="#read">Try one here</a>
+        </div>
+        <p class="on-phones">On a phone, hold it sideways in the building.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="try" id="read">
+        <div class="ask">
+          <h2>How does a machine read what you wrote?</h2>
+          <p>It turns the line into a tree, then works upward from the leaves. Each circle holds the answer to everything below it. Change the arithmetic and watch the shape move.</p>
+        </div>
+        <div class="play" data-play="expression-parser"></div>
+      </section>
+
+      <section class="try petrol">
+        <div class="ask">
+          <h2>How does a machine decide what to do next?</h2>
+          <p>Here it looks for the way out of a maze, twice. One search checks everywhere evenly. The other guesses which way the exit lies, and looks there first.</p>
+        </div>
+        <div class="play" data-play="maze-explorer"></div>
+      </section>
+
+      <section class="try beside">
+        <div class="ask">
+          <h2>Can you beat a program that cannot lose?</h2>
+          <p>Before every move it plays out the rest of the game in every way that could matter, then picks the branch where your best play helps you least.</p>
+        </div>
+        <div class="play" data-play="tic-tac-toe"></div>
+      </section>
+
+      <section class="all" id="exhibits">
+        <h2>All sixteen, room by room</h2>
+        <!--site:rooms-->
+      </section>
+
+      <section class="about" id="about">
+        <h2>Why I build</h2>
+        <div class="why"><!--site:why--></div>
+        <ol class="years"><!--site:timeline--></ol>
+      </section>
+    </main>
+
+    <footer>
+      <p class="again"><a href="museum.html#arrive">Enter the museum</a></p>
+      <p class="links">
+        <span>Mahit Pulavarthi</span>
+        <a href="https://github.com/MahitP">GitHub</a>
+        <a href="https://www.linkedin.com/in/mahit-pulavarthi-829738277/">LinkedIn</a>
+        <a href="https://github.com/MahitP/computation-museum">How it was built</a>
+      </p>
+    </footer>
+  </body>
+</html>
