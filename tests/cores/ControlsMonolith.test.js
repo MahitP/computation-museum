@@ -3,7 +3,8 @@ import {
   actionSizeFor, parseKeys, layoutKeys, layoutControls, capWidth, CAP,
 } from '../../src/ui3d/ControlsMonolith.js';
 import { blockWidth, interAdvance } from '../../src/ui3d/TextMetrics.js';
-import { ATRIUM_CONTROLS } from '../../src/world/wings/Atrium.js';
+import { nextVisibility } from '../../src/core/TextLegibility.js';
+import { ATRIUM_CONTROLS, ATRIUM_TOUCH_CONTROLS } from '../../src/world/wings/Atrium.js';
 
 const ACTION = 0.105;
 const WIDTH = 2.6;
@@ -24,8 +25,14 @@ describe('parseKeys', () => {
 });
 
 describe('layoutKeys', () => {
+  it('draws the legends from the starting view, even after they were hidden', () => {
+    // 11.7 m: the opening camera to the farthest key, measured in the running museum.
+    expect(nextVisibility({ visible: false, size: CAP.legend, distance: 11.7 })).toBe(true);
+  });
+
   it('fits each legend inside its cap', () => {
-    for (const legend of ['W', 'SHIFT', 'ESC']) {
+    const legends = [...ATRIUM_CONTROLS, ...ATRIUM_TOUCH_CONTROLS].flatMap((row) => parseKeys(row.keys).flat());
+    for (const legend of legends) {
       expect(legend.length * 0.6 * CAP.legend, legend).toBeLessThan(capWidth(legend));
     }
   });
@@ -43,7 +50,9 @@ describe('layoutKeys', () => {
 
 describe('actionSizeFor', () => {
   it('leaves a label that fits at full size', () => {
-    for (const { keys, action } of ATRIUM_CONTROLS) expect(fit(keys, action), `${keys} ${action}`).toBe(ACTION);
+    for (const { keys, action } of [...ATRIUM_CONTROLS, ...ATRIUM_TOUCH_CONTROLS]) {
+      expect(fit(keys, action), `${keys} ${action}`).toBe(ACTION);
+    }
   });
 
   it('shrinks a label that would run into the keys', () => {

@@ -14,7 +14,8 @@ import { SIGN, INK, signBox, hairline } from './SignKit.js';
 export const CAP = Object.freeze({
   unit: 0.12,
   travel: 0.022,
-  legend: 0.058,
+  /** Large enough to be drawn from the starting view, 11.7 m away (core/TextLegibility.js). */
+  legend: 0.1,
   /** Legend to the cap's edge on a word key. */
   pad: 0.035,
   /** Between the caps of one chord, and between two alternatives (`[,]  [.]`). */
@@ -133,9 +134,9 @@ export function layoutControls({ title = '', rows, width }) {
  * static scene and could reasonably conclude the page was broken.
  *
  * Sized from measurement rather than taste. Cap height in CSS pixels runs at about
- * `673 * size / distance` for this museum's camera, so at the ~3 m this stands from
- * the spawn point the actions at `label` are about 24 px and the cap legends about
- * 13 px on caps 0.12 m across, which read as keys before their letters are read.
+ * `673 * size / distance` for this museum's camera, so from the opening view, 11.7 m
+ * away, the actions and the cap legends are both about 6 px: small, but drawn. They
+ * are comfortable to read from about 5 m.
  *
  * ## How it is built (BRIEF.md, "Lectern ... the controls panel")
  *
